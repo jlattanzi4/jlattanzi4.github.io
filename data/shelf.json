@@ -2,6 +2,18 @@
   "profile": "https://www.goodreads.com/user/show/164485726-joseph-lattanzi",
   "reading": [
     {
+      "id": "229804861",
+      "title": "Heart the Lover",
+      "series": null,
+      "author": "Lily King",
+      "url": "https://www.goodreads.com/book/show/229804861-heart-the-lover",
+      "page": null,
+      "pages": null,
+      "percent": null,
+      "updated": null,
+      "cover": "data/covers/229804861.jpg"
+    },
+    {
       "id": "256008",
       "title": "Lonesome Dove",
       "series": "Lonesome Dove, #1",
@@ -98,7 +110,7 @@
   ],
   "shelves": {
     "to-read": 55,
-    "currently-reading": 1,
+    "currently-reading": 2,
     "read": 41,
     "did-not-finish": 0
   }
