@@ -2,18 +2,6 @@
   "profile": "https://www.goodreads.com/user/show/164485726-joseph-lattanzi",
   "reading": [
     {
-      "id": "54386622",
-      "title": "A Court of Thorns and Roses",
-      "series": "A Court of Thorns and Roses, #1",
-      "author": "Sarah J. Maas",
-      "url": "https://www.goodreads.com/book/show/54386622-a-court-of-thorns-and-roses",
-      "page": null,
-      "pages": null,
-      "percent": null,
-      "updated": null,
-      "cover": "data/covers/54386622.jpg"
-    },
-    {
       "id": "256008",
       "title": "Lonesome Dove",
       "series": "Lonesome Dove, #1",
@@ -22,7 +10,7 @@
       "page": 230,
       "pages": 960,
       "percent": 0.24,
-      "updated": "2026-09-09",
+      "updated": "2026-09-08",
       "cover": "data/covers/256008.jpg"
     }
   ],
@@ -110,8 +98,8 @@
   ],
   "shelves": {
     "to-read": 56,
-    "currently-reading": 2,
-    "read": 42,
+    "currently-reading": 1,
+    "read": 40,
     "did-not-finish": 0
   }
 }
