@@ -191,15 +191,20 @@ def save_covers(shelf: dict) -> None:
 
 
 def main() -> int:
-    final = PROFILE
+    final, status, page = PROFILE, None, ""
     try:
         req = urllib.request.Request(PROFILE, headers={"User-Agent": AGENT})
         with urllib.request.urlopen(req, timeout=30) as r:
-            final, page = r.geturl(), r.read().decode("utf-8", "replace")
+            final, status = r.geturl(), r.status
+            page = r.read().decode("utf-8", "replace")
         shelf = parse(page)
         save_covers(shelf)
     except Exception as e:  # noqa: BLE001 - any failure means: keep the last good file
         print(f"reading: not updated: {e}", file=sys.stderr)
+        if status is not None:
+            # What came back instead of the profile, to tell a block from a new layout.
+            start = re.sub(r"\s+", " ", page[:300]).strip()
+            print(f"reading: Goodreads answered HTTP {status}, {len(page)} characters, starting {start!r}", file=sys.stderr)
         if final != PROFILE:
             print(f"reading: Goodreads sent the request on to {final}", file=sys.stderr)
         return 1
