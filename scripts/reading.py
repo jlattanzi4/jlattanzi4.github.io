@@ -153,7 +153,8 @@ def parse_counts(page: str) -> dict[str, int]:
 def parse(page: str) -> dict:
     title = re.search(r"<title>(.*?)</title>", page, re.DOTALL)
     if not title or NAME not in text(title.group(1)):
-        raise ValueError("this is not the profile page (signed out wall or a changed layout?)")
+        got = text(title.group(1))[:120] if title else "no <title>"
+        raise ValueError(f"this is not the profile page, its title is {got!r} (signed out wall or a changed layout?)")
     reading, favorites, counts = parse_reading(page), parse_favorites(page), parse_counts(page)
     if "read" not in counts:
         raise ValueError("no shelf counts on the page; the layout may have changed")
@@ -190,11 +191,17 @@ def save_covers(shelf: dict) -> None:
 
 
 def main() -> int:
+    final = PROFILE
     try:
-        shelf = parse(fetch(PROFILE).decode("utf-8", "replace"))
+        req = urllib.request.Request(PROFILE, headers={"User-Agent": AGENT})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            final, page = r.geturl(), r.read().decode("utf-8", "replace")
+        shelf = parse(page)
         save_covers(shelf)
     except Exception as e:  # noqa: BLE001 - any failure means: keep the last good file
         print(f"reading: not updated: {e}", file=sys.stderr)
+        if final != PROFILE:
+            print(f"reading: Goodreads sent the request on to {final}", file=sys.stderr)
         return 1
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(shelf, indent=2, ensure_ascii=False) + "\n")
