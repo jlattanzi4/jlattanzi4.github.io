@@ -74,8 +74,14 @@ jobs:
             git pull --rebase origin main
             git push
           fi
+      # Since Dec 15, 2026 Goodreads sends GitHub's runners a blank page instead of the
+      # profile. Until that changes, a Goodreads miss is a warning, not a failed run: the
+      # desk keeps the last good book, and the step still tries every day.
+      - name: Note a missed Goodreads read
+        if: steps.reading.outcome == 'failure'
+        run: echo "::warning title=Goodreads not read::The book on the desk is the last good copy. See the Read the Goodreads profile step."
       - name: Report a failed refresh
-        if: steps.reading.outcome == 'failure' || steps.github.outcome == 'failure' || steps.survivor.outcome == 'failure' || steps.spotify.outcome == 'failure'
+        if: steps.github.outcome == 'failure' || steps.survivor.outcome == 'failure' || steps.spotify.outcome == 'failure'
         run: |
           echo "Goodreads: ${{ steps.reading.outcome }}, GitHub: ${{ steps.github.outcome }}, NFL: ${{ steps.survivor.outcome }}, Spotify: ${{ steps.spotify.outcome }}"
           exit 1
