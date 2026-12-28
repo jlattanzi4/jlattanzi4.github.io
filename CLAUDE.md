@@ -11,6 +11,7 @@ Work in the project repos changes what this site says. When a session changes so
 | What | Where |
 |---|---|
 | Name, one-line description, links | `index.html`: the window (`<section data-win="<id>">`), the menu (`button[data-app]` under Projects), the list (`#list`, the no-JS fallback), and the meta description and `og:` tags in `<head>` |
+| What the monitor says | `room/findings.js`: one entry a project (headline, note, picture); data for the picture from `scripts/findings.mjs`. The first entry leads, so put the strongest finding there |
 | Dock icon and short name | `room/screen.js`: `APPS`, and `drawIcon()` for the icon |
 | Its object on the desk: hover label and line | `room/props.js` (`items.<object> = { label, sub }`) or the object's own module |
 | Numbers baked into a texture | `room/props.js`: the SEC folder (`47,643 filings, 2007 to 2020`, `73% COPIED`); check for others with `grep -n fillText room/*.js` |

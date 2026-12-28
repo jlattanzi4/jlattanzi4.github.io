@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { moonPhase, drawMoon, drawSun, skyLine, skySentence } from "./window.js";
 import { sunPosition, bostonClock } from "./sun.js";
 import { callWeek, weekOf, LAST_WEEK } from "./call-week.js";
+import { LEAD, findingFor, drawFinding } from "./findings.js";
+import { tween } from "./kit.js";
 
 export const OS_W = 1280, OS_H = 720;
 // Is the sun up in Boston (or at the time in ?at=)? The menu bar shows the sun, or the moon.
@@ -130,11 +132,22 @@ export function wallpaperCanvas() {
   return wallpaper;
 }
 
-// What the screen shows from the chair: wallpaper, the name, and the dock.
-export function paintIdle(canvas) {
+// Where a finding's picture goes on the 1280 x 720 screen: the right half, above the dock.
+const PICTURE = { x: 706, y: 84, w: 510, h: 468 };
+
+// The wallpaper with a finding's picture on it. The contours fade out under the picture.
+function paintBackdrop(g, w, h, finding, k, box = PICTURE) {
+  g.drawImage(wallpaperCanvas(), 0, 0, w, h);
+  g.fillStyle = "rgba(13, 23, 39, 0.82)"; g.fillRect(0, 0, w, h);
+  drawFinding(g, finding, box, k);
+}
+
+// What the screen shows from the chair: the name, a finding and its picture, and the dock.
+export function paintIdle(canvas, finding = LEAD, k = 1) {
   const g = canvas.getContext("2d");
   const w = OS_W, h = OS_H;
-  g.drawImage(wallpaperCanvas(), 0, 0);
+  g.textAlign = "left";
+  paintBackdrop(g, w, h, finding, k);
   // menu bar
   g.fillStyle = "rgba(4, 8, 14, 0.4)"; g.fillRect(0, 0, w, 30);
   g.fillStyle = "#fff"; g.font = "600 15px 'Instrument Sans', sans-serif"; g.textBaseline = "middle";
@@ -147,14 +160,15 @@ export function paintIdle(canvas) {
   g.fillStyle = "rgba(255,255,255,0.75)"; g.fillText(wx, wxRight, 15);
   if (up) drawSun(g, wxRight - g.measureText(wx).width - 13, 15, 7.5); else drawMoon(g, wxRight - g.measureText(wx).width - 13, 15, 6.5, moon);
   g.textAlign = "left";
-  // the name
+  // the name, and what was found
   g.textBaseline = "alphabetic"; g.fillStyle = "#fff";
-  g.font = "600 76px 'Instrument Sans', sans-serif"; g.fillText("Joseph Lattanzi", 84, 250);
-  g.fillStyle = "rgba(255,255,255,0.85)"; g.font = "400 32px 'Instrument Sans', sans-serif";
-  g.fillText("is a data scientist who measures messy things", 88, 306);
-  g.fillText("and ships the answers.", 88, 348);
-  g.fillStyle = "rgba(255,255,255,0.6)"; g.font = "500 20px 'Instrument Sans', sans-serif";
-  g.fillText("Click the screen, or anything on the desk.", 88, 410);
+  g.font = "600 36px 'Instrument Sans', sans-serif"; g.fillText("Joseph Lattanzi", 64, 116);
+  g.fillStyle = "rgba(255,255,255,0.75)"; g.font = "400 26px 'Instrument Sans', sans-serif"; g.fillText("Data scientist", 64, 152);
+  g.fillStyle = "#fff"; g.font = "600 50px 'Instrument Sans', sans-serif"; g.letterSpacing = "-1px";
+  finding.lines.forEach((line, i) => g.fillText(line, 64, 254 + i * 56));
+  g.letterSpacing = "0px";
+  g.fillStyle = "rgba(255,255,255,0.75)"; g.font = "400 23px 'Instrument Sans', sans-serif";
+  finding.note.forEach((line, i) => g.fillText(line, 64, 254 + finding.lines.length * 56 + 4 + i * 31));
   // the dock
   const n = APPS.length, s = 76, gap = 20, dw = n * s + (n - 1) * gap + 40;
   const dx = (w - dw) / 2, dy = h - s - 46;
@@ -385,10 +399,34 @@ function fillReading(win, shelf) {
 export function createScreen({ onLeave, reduce, shelf, record }) {
   const screen = $("#screen");
   const os = $("#os", screen);
-  const paper = wallpaperCanvas();
+  const paper = document.createElement("canvas");
   paper.className = "wallpaper";
   paper.setAttribute("aria-hidden", "true");
   os.prepend(paper);
+  // The same finding the screen showed from the chair, as text you can read and a way in to it.
+  const hello = $(".hello", os);
+  let finding = null;
+  function showFinding(next, animate) {
+    const compact = screen.classList.contains("compact");
+    const w = compact ? os.clientWidth : OS_W, h = compact ? os.clientHeight : OS_H;
+    if (!w || !h) return;
+    const changed = next !== finding;
+    finding = next;
+    const lines = (list) => list.map((t) => { const s = document.createElement("span"); s.textContent = `${t} `; return s; });
+    if (changed) {
+      $(".f-head", hello).replaceChildren(...lines(next.lines));
+      $(".f-note", hello).replaceChildren(...lines(next.note));
+      $(".f-open", hello).textContent = next.open;
+    }
+    paper.width = w * 2; paper.height = h * 2;
+    const g = paper.getContext("2d");
+    g.scale(2, 2);
+    const top = hello.offsetTop + hello.offsetHeight + 36;
+    const box = compact ? { x: 24, y: top, w: w - 48, h: Math.max(0, h - top - 150) } : PICTURE;
+    const paint = (k) => { if (finding === next) paintBackdrop(g, w, h, next, k, box); };
+    if (animate && changed) tween(650, paint, "linear"); else paint(1);
+  }
+  $(".f-open", hello).addEventListener("click", () => openApp(finding.id));
   const clock = $("#clock", screen);
   const wx = $("#wx", screen);
   const tick = () => {
@@ -409,6 +447,9 @@ export function createScreen({ onLeave, reduce, shelf, record }) {
     drawIcon(c.getContext("2d"), btn.dataset.app, 0, 0, 152);
     btn.prepend(c);
     btn.addEventListener("click", () => openApp(btn.dataset.app));
+    const point = () => { const f = findingFor(btn.dataset.app); if (f.id === btn.dataset.app && !current) showFinding(f, true); };
+    btn.addEventListener("pointerenter", point);
+    btn.addEventListener("focus", () => { if (btn.matches(":focus-visible")) point(); });
   }
 
   // The menu bar: one menu open at a time; choosing an item opens its window or link.
@@ -465,13 +506,14 @@ export function createScreen({ onLeave, reduce, shelf, record }) {
     setSky(sky) { skyNow = sky; tick(); },
     get open() { return !screen.hidden; },
     get app() { return current; },
-    show(rect, app) {
-      place(rect);
+    show(rect, app, from = LEAD) {
       screen.hidden = false;
+      place(rect);
+      showFinding(app && app !== "home" ? findingFor(app) : from, false);
       requestAnimationFrame(() => screen.classList.add("on"));
-      if (app && app !== "home") openApp(app); else { closeApp(); requestAnimationFrame(() => $(".dock button", screen).focus({ preventScroll: true })); }
+      if (app && app !== "home") openApp(app); else { closeApp(); requestAnimationFrame(() => $(".f-open", screen).focus({ preventScroll: true })); }
     },
-    place,
+    place(rect) { place(rect); if (finding) showFinding(finding, false); },
     hide() {
       closeMenus();
       screen.classList.remove("on");
@@ -490,12 +532,22 @@ export function createScreen({ onLeave, reduce, shelf, record }) {
 export function screenTexture() {
   const canvas = document.createElement("canvas");
   canvas.width = OS_W; canvas.height = OS_H;
+  let finding = LEAD, k = 1;
   paintIdle(canvas);
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
-  // Keep the menu-bar clock current.
-  const repaint = () => { paintIdle(canvas); tex.needsUpdate = true; };
-  setInterval(repaint, 30000);
-  return { tex, setSky(sky) { skyNow = sky; repaint(); } };
+  const repaint = () => { paintIdle(canvas, finding, k); tex.needsUpdate = true; };
+  setInterval(repaint, 30000); // keep the menu-bar clock current
+  return {
+    tex,
+    setSky(sky) { skyNow = sky; repaint(); },
+    get finding() { return finding; },
+    // Put a finding on the screen, its picture drawing itself in.
+    show(next) {
+      if (next === finding) return;
+      finding = next;
+      tween(650, (p) => { if (finding === next) { k = p; repaint(); } }, "linear");
+    },
+  };
 }

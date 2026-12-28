@@ -13,6 +13,7 @@ import { createLook, quality } from "./look.js";
 import { createScreen, screenTexture, theCall, recordLine, wallpaperCanvas } from "./screen.js";
 import { bostonSky } from "./window.js";
 import { bostonClock } from "./sun.js";
+import { LEAD, findingOn, setFindings } from "./findings.js";
 
 performance.mark("desk:modules");
 const room = document.getElementById("room");
@@ -44,12 +45,13 @@ const tier = quality();
 renderer.setPixelRatio(tier.pixelRatio);
 
 const scene = new THREE.Scene();
-const loads = Promise.all([loadShelf(), loadGithub(), fetchJSON("data/survivor.json"), fetchJSON("data/music.json"), fontsReady]);
+const loads = Promise.all([loadShelf(), loadGithub(), fetchJSON("data/survivor.json"), fetchJSON("data/music.json"), fetchJSON("data/findings.json"), fontsReady]);
 // The monitor's wallpaper and the big surface textures need neither the data nor the fonts, so
 // paint them while those load.
 wallpaperCanvas();
 paintAhead();
-const [shelf, graph, record, music] = await loads;
+const [shelf, graph, record, music, findings] = await loads;
+setFindings(findings);
 performance.mark("desk:data");
 
 const screenTex = screenTexture();
@@ -162,7 +164,7 @@ async function lookAtScreen(app) {
   await moveTo(screenPose());
   applyView(); camera.updateMatrixWorld();
   mode = "screen";
-  desktop.show(screenRect(), app);
+  desktop.show(screenRect(), app, screenTex.finding);
   back.hidden = false;
   room.classList.add("leaning");
 }
@@ -447,6 +449,7 @@ addEventListener("keydown", (e) => { if (e.key === "Escape" && listOpen()) locat
 // ----------------------------------------------------------------- loop
 const NO_LIFT = new Set(["monitor", "mail", "linkedin", "lamp", "lightbar", "keyboard", "github"]);
 let running = true;
+let lookedAway = 0; // when the pointer left the last project
 let frames = 0;
 // Frame times over the first seconds, to choose how many pixels to render (see quality()).
 const timing = { last: 0, gaps: [] };
@@ -469,6 +472,13 @@ function frame(now) {
     canvas.style.cursor = id && !items[id].decor ? "pointer" : ""; // decor has a label, nothing to click
     if (saying) showLabel(saying); else if (id) showLabel(id); else hideLabel();
   } else if (mode === "desk" && (saying || hovered)) showLabel(saying || hovered);
+  // Point at a project and the monitor says what it found; look away and the first one returns.
+  if (mode === "desk" && !busy) {
+    const on = findingOn(hovered);
+    if (on || hovered === "monitor") { lookedAway = 0; if (on) screenTex.show(on); }
+    else if (!lookedAway) lookedAway = now;
+    else if (now - lookedAway > 900) screenTex.show(LEAD);
+  }
   for (const item of Object.values(items)) {
     const want = item.id === hovered && mode === "desk" && !NO_LIFT.has(item.id) && !item.decor && !busy ? 0.008 : 0;
     item.lift += (want - item.lift) * 0.2;
