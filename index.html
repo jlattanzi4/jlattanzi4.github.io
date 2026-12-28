@@ -13,7 +13,7 @@
 <meta property="og:description" content="Data scientist who measures messy things and ships the answers. Pull up a chair and click around his desk.">
 <meta property="og:url" content="https://jlattanzi4.github.io/">
 <meta property="og:image" content="https://jlattanzi4.github.io/images/og.jpg">
-<meta property="og:image:alt" content="A desk at night seen from the chair, lit by a lamp and a monitor light: a monitor, keyboard and mouse, a book, a watch, a folder, a football, a brick-built F1 car, a framed GitHub contribution graph and an espresso.">
+<meta property="og:image:alt" content="A desk at night seen from the chair, lit by a lamp and a monitor light: a monitor saying that 73% of sentences in companies’ risk reports are last year’s, word for word, a keyboard and mouse, a book, a watch, a folder, a football, a brick-built F1 car, a framed GitHub contribution graph and an espresso.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://jlattanzi4.github.io/">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
@@ -57,6 +57,7 @@
 <link rel="modulepreload" href="room/drafts.js">
 <link rel="modulepreload" href="room/look.js">
 <link rel="modulepreload" href="room/window.js">
+<link rel="modulepreload" href="room/findings.js">
 <link rel="modulepreload" href="room/screen.js">
 <script type="module" src="room/main.js"></script>
 </head>
@@ -113,8 +114,10 @@
       </nav>
       <div class="hello">
         <h2>Joseph Lattanzi</h2>
-        <p>is a data scientist who measures messy things and ships the answers.</p>
-        <p class="tip">Open something from the dock.</p>
+        <p class="f-role">Data scientist</p>
+        <p class="f-head"></p>
+        <p class="f-note"></p>
+        <button type="button" class="f-open"></button>
       </div>
 
       <section class="win w-nfl" data-win="nfl" hidden aria-labelledby="w-nfl">
@@ -138,7 +141,7 @@
             </div>
           </div>
           <div class="side">
-            <p>Which team to pick each week of a survivor pool. It finds the best path through the season exactly, as an assignment problem, and prices each pick against the rest of the pool with 20,000 simulated seasons, from live betting lines.</p>
+            <p><b>Even the safest plan for the 2026 season had a 1 in 43 chance of lasting all 18 weeks</b>, by the lines before week 1. So it isn’t enough to survive: this solves the season exactly, then ranks each pick by its average share of the pot over 20,000 simulated seasons.</p>
             <svg class="c-curve" viewBox="0 0 300 110" aria-hidden="true"></svg>
             <p class="c-cap"></p>
             <p class="go"><a href="https://jlattanzi4.github.io/nfl-survivor-optimizer/" target="_blank" rel="noopener">Open the optimizer</a><a href="https://github.com/jlattanzi4/nfl-survivor-optimizer" target="_blank" rel="noopener">Code</a></p>
@@ -169,7 +172,8 @@
       <section class="win w-thesis" data-win="thesis" hidden aria-labelledby="w-thesis">
         <header class="bar"><button type="button" class="win-close" aria-label="Close the window"></button><h3 id="w-thesis">Who comes back? Predicting 30-day hospital readmission</h3></header>
         <div class="win-body">
-          <p>My master’s capstone in applied data science. 545,316 hospital admissions from MIMIC-IV; logistic regression, random forest and XGBoost trained on earlier admissions and tested on later ones; and an audit of how the best model treats patients of different races. Written in R.</p>
+          <p><b>The third of hospital stays my model ranked riskiest led to 52.5% of readmissions.</b> That’s ordinary for this problem (an AUC of 0.68), since much of what brings people back happens after they leave.</p>
+          <p>This was my master’s capstone: 545,316 admissions from MIMIC-IV, three models, and a check of how the best one treats patients of different races, in R. A year later I reviewed it the way I’d review someone else’s work. The six problems I found, and what I’d do now, are on the same page.</p>
           <p class="go"><a href="https://github.com/jlattanzi4/icu-readmission-prediction" target="_blank" rel="noopener">Read the thesis</a><a href="https://youtu.be/Le1AnfCN2xI" target="_blank" rel="noopener">Watch the defense</a></p>
         </div>
       </section>
@@ -223,7 +227,7 @@
   <ol>
     <li>
       <h3><a href="https://jlattanzi4.github.io/nfl-survivor-optimizer/">NFL Survivor Optimizer</a></h3>
-      <p>Which team to pick each week of a survivor pool: the best path through the season, solved exactly, priced against 20,000 simulated seasons from live betting lines.</p>
+      <p>Even the safest plan for the 2026 season had a 1 in 43 chance of lasting all 18 weeks. So this ranks each week’s picks by their average share of the pot, from live betting lines and 20,000 simulated seasons.</p>
       <p class="meta">2026. Python, JavaScript. <a href="https://github.com/jlattanzi4/nfl-survivor-optimizer">Code</a></p>
     </li>
     <li>
@@ -238,7 +242,7 @@
     </li>
     <li>
       <h3><a href="https://github.com/jlattanzi4/icu-readmission-prediction">Who comes back? Predicting 30-day hospital readmission</a></h3>
-      <p>Master’s capstone on 545,316 MIMIC-IV admissions, with a time-ordered split and a fairness audit.</p>
+      <p>The third of hospital stays my model ranked riskiest led to 52.5% of readmissions. My master’s capstone on 545,316 admissions, with a review I wrote a year later of what I’d do differently.</p>
       <p class="meta">2025. R, XGBoost. <a href="https://youtu.be/Le1AnfCN2xI">Watch the defense</a></p>
     </li>
   </ol>

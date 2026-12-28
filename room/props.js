@@ -485,7 +485,7 @@ export function buildDesk(scene, { screenTexture, spines = [], lastWatered = nul
   items.mail = { root: mailNote, label: "Email", sub: "lattanzi.joseph@gmail.com", href: "mailto:lattanzi.joseph@gmail.com" };
 
   const liNote = note("#9fd3f5", [["Linked", 140], ["in", 140]], 0.066, 0.004, 0.22);
-  liNote.position.set(0.27, 1.2, -0.5885); liNote.rotation.z = -0.1;
+  liNote.position.set(0.266, 0.938, -0.5885); liNote.rotation.z = -0.1;
   scene.add(liNote);
   items.linkedin = { root: liNote, label: "LinkedIn", sub: "linkedin.com/in/joseph-lattanzi", href: "https://www.linkedin.com/in/joseph-lattanzi/" };
 

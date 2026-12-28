@@ -116,10 +116,17 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
   font: 400 14.5px/1.2 var(--sans); text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
 .menu-list button:hover, .menu-list a:hover, .menu-list button:focus-visible, .menu-list a:focus-visible { background: #2a78d6; outline: none; }
-.hello { position: absolute; left: 84px; top: 180px; }
-.hello h2 { margin: 0; font: 600 76px/1 var(--sans); letter-spacing: -0.01em; }
-.hello p { margin: 18px 0 0; max-width: 34ch; font: 400 32px/1.3 var(--sans); color: rgba(255, 255, 255, 0.85); }
-.hello .tip { font: 500 20px/1.3 var(--sans); color: rgba(255, 255, 255, 0.6); }
+/* The same words, in the same places, as paintIdle() in room/screen.js paints them. */
+.hello { position: absolute; left: 64px; top: 80px; width: 620px; }
+.hello h2 { margin: 0; font: 600 36px/44px var(--sans); }
+.hello p { margin: 0; }
+.hello span { display: block; }
+.hello .f-role { font: 400 26px/32px var(--sans); color: rgba(255, 255, 255, 0.75); }
+.hello .f-head { margin-top: 50px; font: 600 50px/56px var(--sans); letter-spacing: -1px; }
+.hello .f-note { margin-top: 28px; font: 400 23px/31px var(--sans); color: rgba(255, 255, 255, 0.75); }
+.f-open { margin-top: 18px; padding: 0; border: 0; background: none; color: #ffb452; font: 600 23px/1.3 var(--sans); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.25em; cursor: pointer; }
+.f-open:hover { color: #fff; }
+.f-open:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 3px; }
 
 .dock {
   position: absolute; left: 50%; bottom: 20px; translate: -50% 0;
@@ -230,13 +237,19 @@ a { color: inherit; text-underline-offset: 0.2em; text-decoration-thickness: 1px
 .screen.compact .os { position: fixed; inset: 0; width: auto; height: auto; transform: none !important; border-radius: 0; }
 .screen.compact .menubar { justify-content: flex-end; padding-right: 16px; height: 64px; padding-top: 6px; font-size: 13px; }
 .screen.compact .menubar .menu { display: none; }
-.screen.compact .hello { left: 24px; right: 24px; top: 110px; }
-.screen.compact .hello h2 { font-size: 40px; }
-.screen.compact .hello p { font-size: 20px; }
-.screen.compact .hello .tip { font-size: 15px; }
-.screen.compact .dock { gap: 10px; padding: 10px 12px; bottom: 24px; }
-.screen.compact .dock button, .screen.compact .dock button canvas { width: 54px; height: 54px; }
+.screen.compact .hello { left: 24px; right: 24px; top: 84px; width: auto; }
+.screen.compact .hello span { display: inline; }
+.screen.compact .hello h2 { font-size: 20px; line-height: 1.3; }
+.screen.compact .hello .f-role { font-size: 16px; line-height: 1.3; }
+.screen.compact .hello .f-head { margin-top: 24px; font-size: 30px; line-height: 1.12; letter-spacing: -0.5px; text-wrap: balance; }
+.screen.compact .hello .f-note { margin-top: 12px; font-size: 16px; line-height: 1.4; }
+.screen.compact .f-open { margin-top: 12px; font-size: 16px; }
+/* The icons share the width, so the dock still fits as projects are added. */
+.screen.compact .dock { left: 12px; right: 12px; translate: none; justify-content: center; gap: 8px; padding: 10px; bottom: 24px; }
+.screen.compact .dock button { flex: 0 1 54px; min-width: 0; width: auto; height: auto; }
+.screen.compact .dock button canvas { width: 100%; height: auto; }
 .screen.compact .win { left: 12px; right: 12px; top: 72px; bottom: 112px; width: auto; max-height: none; translate: none; }
+.screen.compact .bar h3 { padding: 0 0 0 40px; text-align: left; } /* clear of the window buttons */
 .screen.compact .w-nfl .win-body { grid-template-columns: 1fr; }
 .screen.compact .redline { font-size: 21px; }
 .screen.compact .r-now { grid-template-columns: 84px 1fr; gap: 16px; }
